@@ -75,7 +75,7 @@ console.log('\n[3] Host 端融合')
 check('index.js 导出 apply / inject / name', () => {
   eq(/export function apply\s*\(/.test(hostSource), true, '导出 apply')
   eq(/const inject = \[/.test(hostSource), true, '声明 inject')
-  eq(/const name = 'dsh-plugin-sidebar-groups'/.test(hostSource), true, '声明 name')
+  eq(/const name = 'dsh-plugin-starlight-protocol'/.test(hostSource), true, '声明 name（与包名一致）')
   eq(/export \{ inject, name \}/.test(hostSource), true, '统一导出')
 })
 

@@ -54,6 +54,19 @@ if (pkg) {
      !nestedEngines || nestedEngines === stdEngines,
      nestedEngines ? `${nestedEngines} vs ${stdEngines}` : '未声明（可接受）')
 
+  // SemVer 的预发布规则：只放宽上界（如 <0.4.0-0）并不足以接纳 0.3.0-rc.1。
+  // range 里必须显式出现同 major.minor.patch 的预发布比较器（如 ^0.3.0-rc.1），
+  // 否则 semver.satisfies('0.3.0-rc.1', range) 仍为 false。
+  ok('engines.dsh 显式包含 0.3.0 预发布比较器',
+     typeof stdEngines === 'string' && /\^0\.3\.0-rc\.1|>=\s*0\.3\.0-rc\.\d+/.test(stdEngines),
+     stdEngines || '缺失')
+  ok('engines.dsh 保留对 0.2.1-rc.3+ 的旧版兼容',
+     typeof stdEngines === 'string' && />=\s*0\.2\.1-rc\.3/.test(stdEngines) && /<\s*0\.3\.0-0/.test(stdEngines),
+     stdEngines || '缺失')
+  ok('engines.dsh 不把 0.4.x 纳入（^0.3.0 上界为 <0.4.0）',
+     typeof stdEngines === 'string' && /(\^0\.3\.0-rc\.1|<\s*0\.4\.0-0)/.test(stdEngines),
+     stdEngines || '缺失')
+
   if (bundle && typeof bundle.patch === 'string') {
     const patchPath = join(ROOT, bundle.patch.replace(/^\.\//, ''))
     ok('dsh.bundle.patch 指向的文件存在', existsSync(patchPath), bundle.patch)

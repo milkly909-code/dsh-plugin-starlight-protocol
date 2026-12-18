@@ -21,7 +21,7 @@
 
 ### 1. 应用主界面 (Application UI)
 
-星轨协议重构了 DeepSeek Harness 视觉系统。在窗口底层注入无缝深空流动天体星幕，界面组件采用高对比度赛博朋克夜之城配色（霓虹青 × 战术金），并修复了无边框环境下侧栏收起后的折叠按钮丢失问题。
+星轨协议重构了 DeepSeek Harness 视觉系统。在窗口底层注入无缝深空流动天体星幕，界面组件采用高对比度赛博朋克夜之城配色（霓虹青 × 战术金）；侧栏折叠交还宿主原生按钮。
 
 #### 侧边栏展开状态 (Full Workspace View)
 展示完整侧边栏导航、搜索卡片、中央对话台与右下角 HUD 状态读数：
@@ -33,7 +33,7 @@
 <br>
 
 #### 侧边栏折叠状态 (Immersive Focused View)
-点击左上角战术切角折叠按钮一键隐藏侧栏，进入宽屏沉浸模式：
+点击左上角宿主自带的折叠按钮一键隐藏侧栏，进入宽屏沉浸模式：
 
 <div align="center">
   <img src="assets/app-folded.png" alt="DeepSeek Harness 侧边栏折叠状态" width="95%" />
@@ -98,8 +98,11 @@
 
 ### 环境要求
 
-- **DSH 版本**：`>=0.2.1-rc.3 <0.3.0`（`package.json` 的 `dsh.engines` 声明）。
-  已在 `0.2.1-rc.3` 与 `0.2.1-rc.5` 上验证。
+- **DSH 版本**：`>=0.2.1-rc.3 <0.3.0-0 || ^0.3.0-rc.1`
+  （`package.json` 的 `engines.dsh`，与 `dsh.engines.dsh` 保持一致）。
+  已在 `0.2.1-rc.3`、`0.2.1-rc.5` 与 `0.3.0-rc.1` 上验证。
+  注意：SemVer 的预发布规则下，单写 `<0.4.0-0` 并不接纳 `0.3.0-rc.1`，
+  range 里必须显式出现 `^0.3.0-rc.1`（或 `>=0.3.0-rc.1`）这样的预发布比较器。
 - **平台**：Web 客户端（`dsh.client.platform = "web"`），桌面端与浏览器端均适用。
 - **重启**：新增 bundle 必须重启 DSH 才能加载（运行中的进程无法采纳新的模块解析）。
 
@@ -196,7 +199,7 @@ dsh-plugin-starlight-protocol/
 
 ```bash
 npm run check        # 语法检查
-npm test             # 清单校验（24 项断言，无需浏览器）
+npm test             # 清单校验 + 离线引擎断言（31 + 51 + 16 项，无需浏览器）
 npm run test:boot    # apply() 异常兜底（14 项断言，需 playwright）
 npm run test:compat  # 内核兼容性（11 项断言，需 playwright）
 ```
@@ -209,9 +212,18 @@ npm run test:compat  # 内核兼容性（11 项断言，需 playwright）
 抛 `ClientPackageCompositionError` → `process.exit(1)` → 用户看到「DSH 打不开」。
 所以插件读到的服务都不应假设存在，每个外部调用点都单独兜住。
 
-`compat` 针对 `0.2.1-rc.5` 的行为变化：`theme.register()` 在 id 已注册时抛错
+`compat` 针对内核升级后的行为变化：`theme.register()` 在 id 已注册时抛错
 （热重载必现）、`layout.toggleSidebar()` 仍是公开无参接口、`settings.section`
 与 `shell.overlay` 槽位仍在。这三条都是版本升级后最容易静默失效的地方。
+
+`0.2.1-rc.5` 与 `0.3.0-rc.1` 的主题注册行为一致（重复注册抛 `already registered`，
+插件已识别并继续 `setTheme`）。`0.3.0-rc.1` 另有两点需要留意：
+
+- 宿主原生侧栏折叠入口是 `[data-sidebar-toggle]` / `[data-sidebar-opener]`；
+  v2.0.0 起插件不再注入会覆盖它的战术悬浮按钮。
+- `webServer.register(route)` 默认要求认证（`auth` 缺省为 `required`），
+  插件路由由宿主的 `webserver/authorize` 把关；旧 `connection.requestRejection`
+  在 0.3.0 已不存在，`rejected()` 已有能力探测，缺失时返回 `false` 不报错。
 
 ---
 
@@ -224,7 +236,7 @@ npm run test:compat  # 内核兼容性（11 项断言，需 playwright）
 
 深空天体引擎来自本项目作者早期的独立项目 `dsh-space-background`，已并入本仓库，不再单独维护。
 
-本项目在遵循 MIT 开源许可证的前提下，对上述模块进行了重构、视觉统一与配置整合，并补充了侧栏折叠总控（`#starlight-sidebar-toggle`）与统一设置分区。
+本项目在遵循 MIT 开源许可证的前提下，对上述模块进行了重构、视觉统一与配置整合，并补充了统一设置分区与侧栏分组（面板收纳、工作区折叠、更多菜单拖拽重排）。
 
 ---
 

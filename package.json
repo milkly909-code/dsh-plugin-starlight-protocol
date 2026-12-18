@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-starlight-protocol",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "DeepSeek Harness 外观套件：侧栏分组精简（面板收纳、工作区折叠、「更多」拖拽重排、丝滑滚动）× 星轨协议 2077（深空动态天体背景、赛博朋克 HUD 主题、开机冷启动序列）",
   "license": "MIT",
   "type": "module",
@@ -49,13 +49,13 @@
     "url": "https://github.com/milkly909-code/dsh-plugin-starlight-protocol/issues"
   },
   "engines": {
-    "dsh": ">=0.2.1-rc.3 <0.3.0-0",
+    "dsh": ">=0.2.1-rc.3 <0.3.0-0 || ^0.3.0-rc.1",
     "node": ">=22.19.0"
   },
   "dsh": {
     "manifestVersion": 1,
     "engines": {
-      "dsh": ">=0.2.1-rc.3 <0.3.0-0"
+      "dsh": ">=0.2.1-rc.3 <0.3.0-0 || ^0.3.0-rc.1"
     },
     "displayName": "星轨协议 2077 与 侧栏分组 (Starlight & Sidebar Groups)",
     "description": "外观套件：侧栏面板收纳、工作区折叠、「更多」拖拽重排、深空天体背景、赛博朋克 HUD 主题与开机冷启动序列，各模块可独立启闭。",
